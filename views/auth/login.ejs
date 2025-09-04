@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+	<%- include('../partials/head') %>
+	<body
+		class="bg-snow text-slate-gray font-montserrat min-h-screen flex flex-col justify-between"
+	>
+		<main class="flex-grow flex items-center justify-center p-10">
+			<div
+				class="max-w-md w-full p-10 bg-white rounded-xl shadow-lg text-center"
+			>
+				<h1 class="text-3xl font-bold text-gunmetal mb-2">
+					Log in to your account
+				</h1>
+				<p class="text-base text-slate-gray opacity-80 mb-8">
+					Welcome back! Please enter your details.
+				</p>
+				<form
+					action="/login"
+					method="POST"
+					class="flex flex-col gap-5 text-left"
+				>
+					<div class="flex flex-col">
+						<label
+							for="username"
+							class="text-sm font-semibold text-slate-gray mb-2"
+						>
+							Username
+						</label>
+						<input
+							type="text"
+							id="username"
+							name="username"
+							placeholder="Enter your username"
+							required
+							class="p-3 border border-silver rounded-lg text-base text-slate-gray focus:outline-none focus:border-teak focus:ring-4 focus:ring-teak/15 transition-all"
+						/>
+					</div>
+					<div class="flex flex-col">
+						<label
+							for="password"
+							class="text-sm font-semibold text-slate-gray mb-2"
+						>
+							Password
+						</label>
+						<input
+							type="password"
+							id="password"
+							name="password"
+							placeholder="Enter your password"
+							required
+							class="p-3 border border-silver rounded-lg text-base text-slate-gray focus:outline-none focus:border-teak focus:ring-4 focus:ring-teak/15 transition-all"
+						/>
+					</div>
+					<button
+						type="submit"
+						class="w-full mt-4 bg-teak text-white text-lg font-semibold rounded-lg p-4 transition-all hover:bg-gunmetal hover:-translate-y-0.5 shadow-md hover:shadow-lg"
+					>
+						Log in
+					</button>
+				</form>
+				<p class="text-sm mt-6 text-slate-gray">
+					Don't have an account?
+					<a
+						href="/register"
+						class="text-teak font-semibold transition-colors hover:text-gunmetal"
+					>
+						Register
+					</a>
+				</p>
+			</div>
+		</main>
+		<%- include('../partials/footer') %>
+	</body>
+</html>

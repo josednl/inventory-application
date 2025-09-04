@@ -1,0 +1,68 @@
+import pool from '../pool.js';
+import bcrypt from 'bcryptjs';
+
+async function createDefaultLists(userId) {
+	const defaultLists = [
+		{ name: 'To Watch', description: 'Media I plan to watch' },
+		{
+			name: 'Currently Watching',
+			description: 'Media I am currently watching',
+		},
+		{ name: 'Completed', description: 'Media I have finished' },
+	];
+
+	const client = await pool.connect();
+	try {
+		await client.query('BEGIN');
+		for (const list of defaultLists) {
+			await client.query(
+				'INSERT INTO user_list (user_id, name, description) VALUES ($1, $2, $3)',
+				[userId, list.name, list.description]
+			);
+			await client.query('COMMIT');
+		}
+	} catch (error) {
+		await client.query('ROLLBACK');
+		throw error;
+	} finally {
+		client.release();
+	}
+}
+
+async function findUserByUsername(username) {
+    const result = await pool.query(
+        'SELECT id, username FROM user_account WHERE username = $1',
+        [username]
+    );
+    return result.rows[0];
+}
+
+async function findUserByEmail(email) {
+    const result = await pool.query(
+        'SELECT id, email FROM user_account WHERE email = $1',
+        [email]
+    );
+    return result.rows[0];
+}
+
+async function createUser(username, password) {
+	const client = await pool.connect();
+	try {
+		const saltRounds = 10;
+		const passwordHash = await bcrypt.hash(password, saltRounds);
+
+		const result = await client.query(
+			'INSERT INTO user_account (username, password_hash) VALUES ($1, $2) RETURNING id',
+			[username, passwordHash]
+		);
+		const userId = result.rows[0].id;
+
+		await createDefaultLists(userId);
+	} catch (error) {
+		throw error;
+	} finally {
+		client.release();
+	}
+}
+
+export { createUser, findUserByUsername, findUserByEmail };

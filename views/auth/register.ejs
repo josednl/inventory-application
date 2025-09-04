@@ -14,6 +14,7 @@
 				<p class="text-base text-slate-gray opacity-80 mb-8">
 					Join Listory and start tracking your media.
 				</p>
+                <%- include('../partials/errors', { error: typeof error !== 'undefined' ? error : null }) %>
 				<form
 					action="/register"
 					method="POST"

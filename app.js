@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+dotenv.config();
 import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
@@ -6,13 +7,13 @@ import session from 'express-session';
 import passport from 'passport';
 import connectPgSimple from 'connect-pg-simple';
 import routes from './routes/index.js';
+import pool from './db/pool.js';
 
-// const pgSession = connectPgSimple(session);
+const pgSession = connectPgSimple(session);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 //Load environment variables
-dotenv.config();
 
 //Server Initialization
 const app = express();
@@ -23,7 +24,21 @@ app.set('view engine', 'ejs');
 
 //Middleware
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public/styles')));
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.use(session({
+	store: new pgSession({
+		pool: pool,
+		tableName: 'user_sessions',
+		createTableIfMissing: true,
+	}),
+	secret: process.env.SESSION_SECRET,
+	resave: false,
+	saveUninitialized: false,
+	cookie: { maxAge: 30 * 24 * 60 *60 * 1000}
+}));
+app.use(passport.initialize());
+app.use(passport.session());
 
 //Routes
 app.use('/', routes.indexRouter);

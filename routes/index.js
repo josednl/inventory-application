@@ -1,7 +1,7 @@
-const indexRouter = require('./indexRouter');
+import indexRouter from './indexRouter.js';
 
 const routes = {
     indexRouter
 }
 
-module.exports = routes;
+export default routes;

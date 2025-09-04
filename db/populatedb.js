@@ -1,5 +1,7 @@
-require('dotenv').config();
-const { Client } = require('pg');
+import dotenv from 'dotenv';
+import { Client } from 'pg';
+
+dotenv.config();
 
 const SQL = `
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";

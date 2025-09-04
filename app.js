@@ -1,10 +1,18 @@
-require('dotenv').config();
-const path = require('path');
-const express = require('express');
-const session = require('express-session');
-const passport = require('passport');
-const pgSession = require('connect-pg-simple')(session);
-const routes = require('./routes/index');
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import express from 'express';
+import session from 'express-session';
+import passport from 'passport';
+import connectPgSimple from 'connect-pg-simple';
+import routes from './routes/index.js';
+
+// const pgSession = connectPgSimple(session);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+//Load environment variables
+dotenv.config();
 
 //Server Initialization
 const app = express();

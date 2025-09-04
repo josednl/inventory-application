@@ -15,7 +15,7 @@ app.set('view engine', 'ejs');
 
 //Middleware
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public/styles')));
 
 //Routes
 app.use('/', routes.indexRouter);

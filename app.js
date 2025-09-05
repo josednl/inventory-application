@@ -1,11 +1,11 @@
 import dotenv from 'dotenv';
-dotenv.config();
 import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
 import session from 'express-session';
 import passport from 'passport';
 import connectPgSimple from 'connect-pg-simple';
+import './config/passport.js';
 import routes from './routes/index.js';
 import pool from './db/pool.js';
 
@@ -14,6 +14,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 //Load environment variables
+dotenv.config();
 
 //Server Initialization
 const app = express();

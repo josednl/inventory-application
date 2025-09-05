@@ -41,3 +41,16 @@ export const registerUser = async (req, res, next) => {
 		return next(error);
 	}
 };
+
+export const loginUser = (req, res) => {
+    res.redirect('/dashboard');
+};
+
+export const logoutUser = (req, res, next) => {
+    req.logout((err) => {
+        if (err) {
+            return next(err);
+        }
+        res.redirect('/');
+    });
+};

@@ -30,19 +30,27 @@ async function createDefaultLists(userId) {
 }
 
 async function findUserByUsername(username) {
-    const result = await pool.query(
-        'SELECT id, username FROM user_account WHERE username = $1',
-        [username]
-    );
-    return result.rows[0];
+	const result = await pool.query(
+		'SELECT id, username, password_hash FROM user_account WHERE username = $1',
+		[username]
+	);
+	return result.rows[0];
 }
 
 async function findUserByEmail(email) {
-    const result = await pool.query(
-        'SELECT id, email FROM user_account WHERE email = $1',
-        [email]
-    );
-    return result.rows[0];
+	const result = await pool.query(
+		'SELECT id, email FROM user_account WHERE email = $1',
+		[email]
+	);
+	return result.rows[0];
+}
+
+async function findUserById(id) {
+	const result = await pool.query(
+		'SELECT id, username FROM user_account WHERE id = $1',
+		[id]
+	);
+	return result.rows[0];
 }
 
 async function createUser(username, password) {
@@ -65,4 +73,4 @@ async function createUser(username, password) {
 	}
 }
 
-export { createUser, findUserByUsername, findUserByEmail };
+export { createUser, findUserByUsername, findUserByEmail, findUserById };

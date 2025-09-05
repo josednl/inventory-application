@@ -608,6 +608,10 @@ video {
   margin-bottom: 1.5rem;
 }
 
+.ml-4 {
+  margin-left: 1rem;
+}
+
 .inline-block {
   display: inline-block;
 }
@@ -672,6 +676,10 @@ video {
   border-radius: 0.75rem;
 }
 
+.rounded-full {
+  border-radius: 9999px;
+}
+
 .border {
   border-width: 1px;
 }
@@ -731,6 +739,10 @@ video {
   padding: 1rem;
 }
 
+.p-8 {
+  padding: 2rem;
+}
+
 .px-12 {
   padding-left: 3rem;
   padding-right: 3rem;
@@ -739,6 +751,16 @@ video {
 .py-5 {
   padding-top: 1.25rem;
   padding-bottom: 1.25rem;
+}
+
+.px-6 {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 .text-left {
@@ -879,6 +901,11 @@ video {
 .hover\:text-gunmetal:hover {
   --tw-text-opacity: 1;
   color: rgb(40 75 99 / var(--tw-text-opacity, 1));
+}
+
+.hover\:text-teak:hover {
+  --tw-text-opacity: 1;
+  color: rgb(60 110 113 / var(--tw-text-opacity, 1));
 }
 
 .hover\:shadow-2xl:hover {

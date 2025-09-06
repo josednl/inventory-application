@@ -7,6 +7,10 @@ export const validateRegisterForm = [
 		.isLength({ min: 3, max: 60 })
 		.withMessage('Username must be between 3 and 60 characters.')
 		.escape(),
+	// body('email')
+    //     .isEmail()
+    //     .withMessage('Please enter a valid email address.')
+    //     .normalizeEmail(),
 	body('password')
 		.isLength({ min: 8 })
 		.withMessage('Password must be at least 8 characters long.'),
@@ -21,10 +25,8 @@ export const validateRegisterForm = [
 export const registerUser = async (req, res, next) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
-		const errorMessages = errors.array().map((error) => error.msg);
-		return res
-			.status(400)
-			.render('auth/register', { error: errorMessages.join(' ') });
+		// const errorMessages = errors.array().map((error) => error.msg);
+		return res.status(400).render('auth/register', { error: errors.array()  });
 	}
 
 	const { username, password } = req.body;
@@ -42,9 +44,9 @@ export const registerUser = async (req, res, next) => {
 	}
 };
 
-export const loginUser = (req, res) => {
-    res.redirect('/dashboard');
-};
+// export const loginUser = (req, res) => {
+//     res.redirect('/dashboard');
+// };
 
 export const logoutUser = (req, res, next) => {
     req.logout((err) => {

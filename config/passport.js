@@ -8,14 +8,12 @@ passport.use(
 		try {
 			const user = await findUserByUsername(username);
 			if (!user) {
-				return done(null, false, { message: 'Incorrect username.' });
+				return done(null, false, { message: 'The username does not exist.' });
 			}
 
 			const match = await bcrypt.compare(password, user.password_hash);
 			if (!match) {
-				return done(null, findUserByUsername, {
-					message: 'Incorrect password.',
-				});
+				return done(null, false, { message: 'Incorrect password.' });
 			}
 
 			return done(null, user);

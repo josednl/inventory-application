@@ -38,7 +38,7 @@ export const getProfile = async (req, res, next) => {
 		if (!user) {
 			return res.redirect('/logout');
 		}
-		res.render('profile', { user: user });
+		res.render('profile', { user: user, messages: { success: [], error: [] } });
 	} catch (error) {
 		return next(error);
 	}
@@ -73,32 +73,35 @@ export const validateProfileUpdate = [
 export const updateProfile = async (req, res, next) => {
     upload.single('avatar')(req, res, async (err) => {
         if (err) {
-            return res.render('profile', { user: req.user, error: [{ msg: err.message }] });
+            return res.render('profile', { user: req.user, messages: { success: [], error: [{ msg: err.message}] } });
         }
         
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
             return res.render('profile', { 
                 user: req.user,
-                error: errors.array().map(e => ({ msg: e.msg }))
+                messages: { success: [], error: [
+                    errors.array()
+                ] }
             });
         }
     
         try {
-            const { username, email, new_password, bio } = req.body;
+            const { username, email, new_password, bio, remove_avatar } = req.body;
             const userId = req.user.id;
     
             if (username && username !== req.user.username) {
                 const existingUsername = await findUserByUsername(username);
                 if (existingUsername) {
-                    return res.render('profile', { user: req.user, error: [{ msg: 'Username already taken.' }] });
+                    return res.render('profile', { user: req.user, 
+                       messages: { success: [], error: [{ msg: 'Username already taken.' }] } });
                 }
             }
             
             if (email && email !== req.user.email) {
                 const existingEmail = await findUserByEmail(email);
                 if (existingEmail) {
-                    return res.render('profile', { user: req.user, error: [{ msg: 'Email already in use.' }] });
+                    return res.render('profile', { user: req.user, messages: { success: [], error: [{ msg: 'Email already in use.' }] } });
                 }
             }
             
@@ -109,7 +112,15 @@ export const updateProfile = async (req, res, next) => {
             }
             
             let avatar_url = req.user.avatar_url; 
-            if (req.file) {
+            if (remove_avatar === 'true' && req.user.avatar_url) {
+                const oldAvatarPath = path.join(process.cwd(), 'public', req.user.avatar_url);
+                fs.unlink(oldAvatarPath, (unlinkErr) => {
+                    if (unlinkErr && unlinkErr.code !== 'ENOENT') {
+                        console.error('Error deleting previous avatar:', unlinkErr);
+                    }
+                });
+                avatar_url = null;
+            } else if (req.file) {
                 if (req.user.avatar_url) {
                     const oldAvatarPath = path.join(process.cwd(), 'public', req.user.avatar_url);
                     fs.unlink(oldAvatarPath, (err) => {
@@ -138,12 +149,12 @@ export const updateProfile = async (req, res, next) => {
             if (password_hash) updatedData.password_hash = password_hash;
             if (avatar_url) updatedData.avatar_url = avatar_url;
             if (bio) updatedData.bio = bio;
+            updatedData.avatar_url = avatar_url;
     
             const updatedUser = await updateUser(userId, updatedData);
             
             req.user = updatedUser;
-            
-            res.render('profile', { user: req.user, success: [{ msg: 'Profile updated successfully!' }] });
+            res.render('profile', { user: req.user, messages: { success: [{ msg: 'Profile updated successfully!' }], error: [] } });
         } catch (error) {
             return next(error);
         }

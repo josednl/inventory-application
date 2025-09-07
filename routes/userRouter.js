@@ -1,5 +1,5 @@
 import { Router } from 'express'; 
-import { getProfile, validateProfileUpdate, updateProfile, upload, deleteAccount } from '../controllers/userController.js';
+import { getProfile, updateProfile, deleteAccount } from '../controllers/userController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const userRouter = Router();

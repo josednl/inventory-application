@@ -13,7 +13,31 @@
 			<p class="text-center text-slate-gray opacity-80 text-base mb-8">
 				Manage your personal information and account settings.
 			</p>
+			<!-- Success Messages -->
+			<% if (messages.success.length > 0) { %>
+			<div
+				class="mb-6 bg-green-100 border border-green-300 text-green-800 text-sm px-4 py-3 rounded-lg"
+			>
+				<ul>
+					<% messages.success.forEach(function(msgObj) { %>
+					<li><%= msgObj.msg %></li>
+					<% }) %>
+				</ul>
+			</div>
+			<% } %>
 
+			<!-- Error Messages -->
+			<% if (messages.error.length > 0) { %>
+			<div
+				class="mb-6 bg-red-100 border border-red-300 text-red-800 text-sm px-4 py-3 rounded-lg"
+			>
+				<ul>
+					<% messages.error.forEach(function(msgObj) { %>
+					<li><%= msgObj.msg %></li>
+					<% }) %>
+				</ul>
+			</div>
+			<% } %>
 			<div class="w-full max-w-2xl">
 				<%- include('partials/errors', { error: typeof error !==
 				'undefined' ? error : null }) %>
@@ -56,8 +80,9 @@
 							<label
 								for="avatar-input"
 								class="text-sm font-semibold text-slate-gray block mb-1"
-								>Change Avatar</label
 							>
+								Change Avatar
+							</label>
 							<input
 								type="file"
 								id="avatar-input"
@@ -68,6 +93,29 @@
 							<p class="text-xs text-slate-gray opacity-70 mt-1">
 								JPG, PNG or GIF. Max 2MB.
 							</p>
+
+							<div class="flex gap-2 mt-2">
+								<button
+									type="button"
+									id="reset-avatar-btn"
+									class="text-xs font-medium text-slate-gray hover:text-gunmetal transition-colors"
+								>
+									Use current avatar
+								</button>
+								<button
+									type="button"
+									id="remove-avatar-btn"
+									class="text-xs font-medium text-red-600 hover:text-red-800 transition-colors"
+								>
+									Remove avatar
+								</button>
+							</div>
+							<input
+								type="hidden"
+								id="remove-avatar-flag"
+								name="remove_avatar"
+								value="false"
+							/>
 						</div>
 					</div>
 
@@ -154,7 +202,6 @@
 						Save Changes
 					</button>
 				</form>
-
 				<div class="mt-10 text-center">
 					<button
 						type="button"
@@ -205,6 +252,8 @@
 		<%- include('partials/footer.ejs') %>
 
 		<script>
+
+			//Dynamic avatar change
 			const avatarInput = document.getElementById('avatar-input');
 			const avatarPreview = document.getElementById('avatar-preview');
 
@@ -221,6 +270,7 @@
 				}
 			});
 
+			//Modal
 			const openModalBtn = document.getElementById('openDeleteModal');
 			const deleteModal = document.getElementById('deleteModal');
 			const cancelBtn = document.getElementById('cancelDelete');
@@ -237,6 +287,23 @@
 				if (e.key === 'Escape') {
 					deleteModal.classList.add('hidden');
 				}
+			});
+
+			//Avatar buttons
+			const resetAvatarBtn = document.getElementById('reset-avatar-btn');
+			const removeAvatarBtn = document.getElementById('remove-avatar-btn');
+			const removeAvatarFlag = document.getElementById('remove-avatar-flag');
+
+			resetAvatarBtn.addEventListener('click', () => {
+				avatarPreview.src = "<%= user.avatar_url || '' %>";
+				avatarInput.value = '';
+				removeAvatarFlag.value = 'false';
+			});
+
+			removeAvatarBtn.addEventListener('click', () => {
+				avatarPreview.src = '';
+				avatarInput.value = '';
+				removeAvatarFlag.value = 'true';
 			});
 		</script>
 	</body>

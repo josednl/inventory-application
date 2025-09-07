@@ -1,5 +1,5 @@
 import { body, validationResult } from 'express-validator';
-import { findUserById, updateUser, findUserByUsername, findUserByEmail } from '../db/models/userModel.js';
+import { findUserById, updateUser, deleteUser, findUserByUsername, findUserByEmail } from '../db/models/userModel.js';
 import bcrypt from 'bcryptjs';
 import multer from 'multer';
 import path from 'path';
@@ -19,7 +19,7 @@ const storage = multer.diskStorage({
 });
 
 export const upload = multer({
-    storage: storage,
+    storage: multer.memoryStorage(),
     fileFilter: (req, file, cb) => {
         const filetypes = /jpeg|jpg|png|gif/;
         const mimetype = filetypes.test(file.mimetype);
@@ -28,7 +28,8 @@ export const upload = multer({
             return cb(null, true);
         }
         cb(new Error('Only images (JPEG, JPG, PNG, GIF) are allowed.'));
-    }
+    },
+    limits: { fileSize: 2 * 1024 * 1024 }
 });
 
 export const getProfile = async (req, res, next) => {
@@ -70,58 +71,98 @@ export const validateProfileUpdate = [
 ];
 
 export const updateProfile = async (req, res, next) => {
-	const errors = validationResult(req);
-	if (!errors.isEmpty()) {
-		return res.render('profile', {
-			user: req.user,
-			error: errors.array().map((e) => ({ msg: e.msg })),
-		});
-	}
-
-	try {
-		const { username, email, new_password, bio } = req.body;
-		const userId = req.user.id;
-
-        if (username) {
-            const existingUsername = await findUserByUsername(username);
-            if (existingUsername && existingUsername.id !== userId) {
-                return res.render('profile', { user: req.user, error: [{ msg: 'Username already taken.' }] });
+    upload.single('avatar')(req, res, async (err) => {
+        if (err) {
+            return res.render('profile', { user: req.user, error: [{ msg: err.message }] });
+        }
+        
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.render('profile', { 
+                user: req.user,
+                error: errors.array().map(e => ({ msg: e.msg }))
+            });
+        }
+    
+        try {
+            const { username, email, new_password, bio } = req.body;
+            const userId = req.user.id;
+    
+            if (username && username !== req.user.username) {
+                const existingUsername = await findUserByUsername(username);
+                if (existingUsername) {
+                    return res.render('profile', { user: req.user, error: [{ msg: 'Username already taken.' }] });
+                }
             }
-        }
-
-        if (email) {
-            const existingEmail = await findUserByEmail(email);
-            if (existingEmail && existingEmail.id !== userId) {
-                return res.render('profile', { user: req.user, error: [{ msg: 'Email already in use.' }] });
+            
+            if (email && email !== req.user.email) {
+                const existingEmail = await findUserByEmail(email);
+                if (existingEmail) {
+                    return res.render('profile', { user: req.user, error: [{ msg: 'Email already in use.' }] });
+                }
             }
+            
+            let password_hash = null;
+            if (new_password) {
+                const saltRounds = 10;
+                password_hash = await bcrypt.hash(new_password, saltRounds);
+            }
+            
+            let avatar_url = req.user.avatar_url; 
+            if (req.file) {
+                if (req.user.avatar_url) {
+                    const oldAvatarPath = path.join(process.cwd(), 'public', req.user.avatar_url);
+                    fs.unlink(oldAvatarPath, (err) => {
+                        if (err) {
+                            console.error('Error deleting previous avatar:', err);
+                        }
+                    });
+                }
+
+                const uploadPath = path.join(process.cwd(), 'public', 'uploads', 'avatars');
+                
+                if (!fs.existsSync(uploadPath)) {
+                    fs.mkdirSync(uploadPath, { recursive: true });
+                }
+
+                const filename = `${userId}-${Date.now()}${path.extname(req.file.originalname)}`;
+                const filePath = path.join(uploadPath, filename);
+                fs.writeFileSync(filePath, req.file.buffer); 
+                
+                avatar_url = `/uploads/avatars/${filename}`;
+            }
+            
+            const updatedData = {};
+            if (username) updatedData.username = username;
+            if (email) updatedData.email = email;
+            if (password_hash) updatedData.password_hash = password_hash;
+            if (avatar_url) updatedData.avatar_url = avatar_url;
+            if (bio) updatedData.bio = bio;
+    
+            const updatedUser = await updateUser(userId, updatedData);
+            
+            req.user = updatedUser;
+            
+            res.render('profile', { user: req.user, success: [{ msg: 'Profile updated successfully!' }] });
+        } catch (error) {
+            return next(error);
         }
-
-        let password_hash = null;
-        if (new_password) {
-            const saltRounds = 10;
-            password_hash = await bcrypt.hash(new_password, saltRounds);
-        }
-
-        let avatar_url = req.body.avatar_url;
-        if (req.file) {
-            avatar_url = `/uploads/avatars/${req.file.filename}`;
-        }
-
-        const updatedData = {};
-        if (username) updatedData.username = username;
-        if (email) updatedData.email = email;
-        if (password_hash) updatedData.password_hash = password_hash;
-        if (avatar_url) updatedData.avatar_url = avatar_url;
-        if (bio) updatedData = bio;
-
-		const updatedUser = await updateUser(userId, updatedData);
-
-		req.user = updatedUser;
-		res.render('profile', {
-			user: req.user,
-			success: [{ msg: 'Profile updated successfully!' }]
-		});
-	} catch (error) {
-		return next(error);
-	}
+    });
 };
+
+export const deleteAccount = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+
+        await deleteUser(userId);
+        req.logout((err) => {
+            if (err) {
+                return next(err);
+            }
+            res.redirect('/');
+        });
+    } catch (error) {
+        console.error('Error deleting account:', error);
+        return next(error);
+    }
+}

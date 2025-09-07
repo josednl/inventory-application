@@ -30,6 +30,9 @@ passport.serializeUser((user, done) => {
 passport.deserializeUser(async (id, done) => {
 	try {
 		const user = await findUserById(id);
+		if (!user) {
+			return done(null, false);
+		}
 		done(null, user);
 	} catch (error) {
 		done(err);

@@ -1,5 +1,7 @@
 import pool from '../pool.js';
 import bcrypt from 'bcryptjs';
+import path from 'path';
+import fs from 'fs';
 
 async function createDefaultLists(userId) {
 	const defaultLists = [
@@ -109,4 +111,39 @@ async function updateUser(id, userData) {
     return result.rows[0];
 }
 
-export { createUser, findUserByUsername, findUserByEmail, findUserById, updateUser };
+async function deleteUser(userId) {
+    const client = await pool.connect();
+    try {
+
+        const userResult = await client.query('SELECT avatar_url FROM user_account WHERE id = $1', [userId]);
+        const avatarUrl = userResult.rows[0]?.avatar_url;
+
+		await client.query('BEGIN');
+
+        await client.query('DELETE FROM user_list WHERE user_id = $1', [userId]);
+
+        await client.query('DELETE FROM user_sessions WHERE sess->>\'passport\' = $1', [userId.toString()]);
+
+        await client.query('DELETE FROM user_account WHERE id = $1', [userId]);
+
+        await client.query('COMMIT');
+
+        if (avatarUrl && avatarUrl.startsWith('/uploads/avatars/')) {
+            const filePath = path.join(process.cwd(), 'public', avatarUrl);
+            fs.unlink(filePath, (err) => {
+                if (err) {
+					if (err.code !== 'ENOENT') {
+                    	console.error('Error deleting avatar file:', err);
+					}
+                }
+            });
+        }
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
+    }
+}
+
+export { createUser, findUserByUsername, findUserByEmail, findUserById, updateUser, deleteUser };

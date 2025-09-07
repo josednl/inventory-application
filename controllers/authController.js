@@ -25,8 +25,8 @@ export const validateRegisterForm = [
 export const registerUser = async (req, res, next) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
-		// const errorMessages = errors.array().map((error) => error.msg);
-		return res.status(400).render('auth/register', { error: errors.array()  });
+		req.flash('error', errors.array());
+		return res.redirect('/register');
 	}
 
 	const { username, password } = req.body;
@@ -34,9 +34,11 @@ export const registerUser = async (req, res, next) => {
 	try {
 		const existingUsername = await findUserByUsername(username);
         if (existingUsername) {
-            return res.status(409).render('auth/register', { error: 'Username already taken.' });
+			req.flash('error', [{ msg: 'Username already taken.' }]);
+			return res.redirect('/register');
         }
 		const newUser = await createUser(username, password);
+		req.flash('success', 'Registration successful. You can now log in.');
         res.redirect('/login');
 	} catch (error) {
 		console.error('Registration failed:', error);
@@ -44,9 +46,9 @@ export const registerUser = async (req, res, next) => {
 	}
 };
 
-// export const loginUser = (req, res) => {
-//     res.redirect('/dashboard');
-// };
+export const loginUser = (req, res) => {
+    res.redirect('/dashboard');
+};
 
 export const logoutUser = (req, res, next) => {
     req.logout((err) => {

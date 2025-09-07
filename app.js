@@ -8,6 +8,7 @@ import connectPgSimple from 'connect-pg-simple';
 import './config/passport.js';
 import routes from './routes/index.js';
 import pool from './db/pool.js';
+import flash from 'connect-flash';
 
 const pgSession = connectPgSimple(session);
 const __filename = fileURLToPath(import.meta.url);
@@ -38,6 +39,15 @@ app.use(session({
 	saveUninitialized: false,
 	cookie: { maxAge: 30 * 24 * 60 *60 * 1000}
 }));
+app.use(flash());
+app.use((req, res, next) => {
+  res.locals.messages = {
+    success: req.flash('success'),
+    error: req.flash('error'),
+  };
+  next();
+});
+
 app.use(passport.initialize());
 app.use(passport.session());
 

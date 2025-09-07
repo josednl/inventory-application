@@ -13,35 +13,10 @@
 			<p class="text-center text-slate-gray opacity-80 text-base mb-8">
 				Manage your personal information and account settings.
 			</p>
-			<!-- Success Messages -->
-			<% if (messages.success.length > 0) { %>
-			<div
-				class="mb-6 bg-green-100 border border-green-300 text-green-800 text-sm px-4 py-3 rounded-lg"
-			>
-				<ul>
-					<% messages.success.forEach(function(msgObj) { %>
-					<li><%= msgObj.msg %></li>
-					<% }) %>
-				</ul>
-			</div>
-			<% } %>
-
-			<!-- Error Messages -->
-			<% if (messages.error.length > 0) { %>
-			<div
-				class="mb-6 bg-red-100 border border-red-300 text-red-800 text-sm px-4 py-3 rounded-lg"
-			>
-				<ul>
-					<% messages.error.forEach(function(msgObj) { %>
-					<li><%= msgObj.msg %></li>
-					<% }) %>
-				</ul>
-			</div>
-			<% } %>
 			<div class="w-full max-w-2xl">
-				<%- include('partials/errors', { error: typeof error !==
-				'undefined' ? error : null }) %>
-
+				<%- include('partials/messages') %>
+			</div>
+			<div class="w-full max-w-2xl">
 				<form
 					action="/profile"
 					method="POST"
@@ -252,7 +227,6 @@
 		<%- include('partials/footer.ejs') %>
 
 		<script>
-
 			//Dynamic avatar change
 			const avatarInput = document.getElementById('avatar-input');
 			const avatarPreview = document.getElementById('avatar-preview');
@@ -291,8 +265,10 @@
 
 			//Avatar buttons
 			const resetAvatarBtn = document.getElementById('reset-avatar-btn');
-			const removeAvatarBtn = document.getElementById('remove-avatar-btn');
-			const removeAvatarFlag = document.getElementById('remove-avatar-flag');
+			const removeAvatarBtn =
+				document.getElementById('remove-avatar-btn');
+			const removeAvatarFlag =
+				document.getElementById('remove-avatar-flag');
 
 			resetAvatarBtn.addEventListener('click', () => {
 				avatarPreview.src = "<%= user.avatar_url || '' %>";

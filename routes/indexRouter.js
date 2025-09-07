@@ -55,8 +55,5 @@ indexRouter.get('/dashboard', requireAuth, (req, res) => {
 });
 
 indexRouter.get('/logout', logoutUser);
-indexRouter.use((req, res) => {
-    res.status(404).render('404');
-});
 
 export default indexRouter;

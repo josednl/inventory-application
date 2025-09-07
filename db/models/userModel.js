@@ -31,7 +31,7 @@ async function createDefaultLists(userId) {
 
 async function findUserByUsername(username) {
 	const result = await pool.query(
-		'SELECT id, username, password_hash FROM user_account WHERE username = $1',
+		'SELECT * FROM user_account WHERE username = $1',
 		[username]
 	);
 	return result.rows[0];
@@ -39,7 +39,7 @@ async function findUserByUsername(username) {
 
 async function findUserByEmail(email) {
 	const result = await pool.query(
-		'SELECT id, email FROM user_account WHERE email = $1',
+		'SELECT * FROM user_account WHERE email = $1',
 		[email]
 	);
 	return result.rows[0];
@@ -47,7 +47,7 @@ async function findUserByEmail(email) {
 
 async function findUserById(id) {
 	const result = await pool.query(
-		'SELECT id, username FROM user_account WHERE id = $1',
+		'SELECT * FROM user_account WHERE id = $1',
 		[id]
 	);
 	return result.rows[0];
@@ -73,4 +73,40 @@ async function createUser(username, password) {
 	}
 }
 
-export { createUser, findUserByUsername, findUserByEmail, findUserById };
+async function updateUser(id, userData) {
+    const fields = [];
+    const values = [id];
+    let queryIndex = 2;
+
+    if (userData.username !== undefined) {
+        fields.push(`username = $${queryIndex++}`);
+        values.push(userData.username);
+    }
+    if (userData.email !== undefined) {
+        fields.push(`email = $${queryIndex++}`);
+        values.push(userData.email);
+    }
+	
+    if (userData.password_hash !== null && userData.password_hash !== undefined) { 
+        fields.push(`password_hash = $${queryIndex++}`);
+        values.push(userData.password_hash);
+    }
+    if (userData.avatar_url !== undefined) {
+        fields.push(`avatar_url = $${queryIndex++}`);
+        values.push(userData.avatar_url);
+    }
+    if (userData.bio !== undefined) {
+        fields.push(`bio = $${queryIndex++}`);
+        values.push(userData.bio);
+    }
+
+    if (fields.length === 0) {
+        throw new Error('No fields to update.');
+    }
+
+    const queryText = `UPDATE user_account SET ${fields.join(', ')} WHERE id = $1 RETURNING id, username, email, avatar_url, bio`;
+	const result = await pool.query(queryText, values);
+    return result.rows[0];
+}
+
+export { createUser, findUserByUsername, findUserByEmail, findUserById, updateUser };

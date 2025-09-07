@@ -1,7 +1,9 @@
 import indexRouter from './indexRouter.js';
+import userRouter from './userRouter.js';
 
 const routes = {
-    indexRouter
+    indexRouter,
+    userRouter
 }
 
 export default routes;

@@ -43,6 +43,10 @@ app.use(passport.session());
 
 //Routes
 app.use('/', routes.indexRouter);
+app.use('/profile', routes.userRouter);
+app.use((req, res) => {
+    res.status(404).render('404');
+});
 
 //Error handling middleware
 app.use((err, req, res, next) => {

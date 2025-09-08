@@ -1,0 +1,17 @@
+<div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300">
+    <a href="/media/<%= item.imdbID %>">
+        <img
+            src="<%= item.Poster %>"
+            alt="<%= item.Title %> poster"
+            class="w-full h-auto object-cover"
+        />
+    </a>
+    <div class="p-4">
+        <h3 class="text-lg font-semibold text-gunmetal overflow-hidden whitespace-nowrap overflow-ellipsis">
+            <%= item.Title %>
+        </h3>
+        <p class="text-sm text-slate-gray mt-1">
+            <%= item.Year %>
+        </p>
+    </div>
+</div>

@@ -1,17 +1,30 @@
 <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300">
-    <a href="/media/<%= item.imdbID %>">
-        <img
-            src="<%= item.Poster %>"
-            alt="<%= item.Title %> poster"
-            class="w-full h-auto object-cover"
-        />
-    </a>
-    <div class="p-4">
-        <h3 class="text-lg font-semibold text-gunmetal overflow-hidden whitespace-nowrap overflow-ellipsis">
-            <%= item.Title %>
-        </h3>
-        <p class="text-sm text-slate-gray mt-1">
-            <%= item.Year %>
-        </p>
-    </div>
+	<a href="/media/<%= item.imdbID %>" class="flex flex-col h-full">
+		<div class="relative w-full overflow-hidden" style="padding-bottom: 150%;">
+			<% if (item.Poster && item.Poster !== 'N/A') { %>
+				<img
+					src="<%= item.Poster %>"
+					alt="<%= item.Title %> poster"
+					class="absolute inset-0 w-full h-full object-cover"
+				/>
+			<% } else { %>
+				<div class="absolute inset-0 w-full h-full bg-gray-100 flex items-center justify-center">
+					<svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M3 5.25A2.25 2.25 0 015.25 3h13.5A2.25 2.25 0 0121 5.25v13.5A2.25 2.25 0 0118.75 21H5.25A2.25 2.25 0 013 18.75V5.25z" />
+						<path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5l5.25-5.25a1.5 1.5 0 012.12 0L17.25 18" />
+						<path stroke-linecap="round" stroke-linejoin="round" d="M14.25 14.25l3.75-3.75" />
+					</svg>
+				</div>
+			<% } %>
+		</div>
+
+		<div class="p-4 mt-auto">
+			<h3 class="text-lg font-semibold text-gunmetal overflow-hidden whitespace-nowrap overflow-ellipsis">
+				<%= item.Title %>
+			</h3>
+			<p class="text-sm text-slate-gray mt-1">
+				<%= item.Year %>
+			</p>
+		</div>
+	</a>
 </div>

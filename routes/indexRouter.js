@@ -3,7 +3,7 @@ import passport from 'passport';
 import { logoutUser } from '../controllers/authController.js'; 
 import { registerUser, validateRegisterForm, loginUser } from '../controllers/authController.js';
 import { redirectIfAuthenticated, requireAuth } from '../middleware/authMiddleware.js';
-import { getDashboard } from '../controllers/dashboardController.js';
+import { getDashboard, getSearchResults } from '../controllers/dashboardController.js';
 
 const indexRouter = Router();
 
@@ -47,6 +47,7 @@ indexRouter.post('/login', passport.authenticate('local', {
 // });
 
 indexRouter.get('/dashboard', requireAuth, getDashboard);
+indexRouter.get('/search', getSearchResults);
 
 indexRouter.get('/logout', logoutUser);
 

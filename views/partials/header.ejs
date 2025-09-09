@@ -1,7 +1,12 @@
 <header class="flex justify-between items-center p-8 sm:p-5">
-	<a href="/" class="text-xl font-bold text-slate-gray tracking-wide"
-		>Listory</a
+	<a
+		href="<%= user ? '/dashboard' : '/' %>"
+		class="text-xl font-bold text-slate-gray tracking-wide"
 	>
+		Listory
+	</a>
+
+	<% if (user) { %>
 	<nav>
 		<a
 			href="/profile"
@@ -16,4 +21,5 @@
 			Log out
 		</a>
 	</nav>
+	<% } %>
 </header>

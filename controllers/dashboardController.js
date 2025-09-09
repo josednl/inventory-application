@@ -7,7 +7,6 @@ export const getDashboard = async (req, res, next) => {
 		const shuffle = (arr) => arr.sort(() => 0.5 - Math.random());
 
 		res.render('dashboard', {
-			user: req.user,
 			random: shuffle(randomPopular),
 		});
 	} catch (error) {
@@ -25,7 +24,6 @@ export const getSearchResults = async (req, res, next) => {
     try {
         const searchResults = await searchOMDb(query);
         res.render('search-results', {
-            user: req.user,
             query: query,
             results: searchResults,
         });

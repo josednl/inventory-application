@@ -54,7 +54,8 @@ export const getProfile = async (req, res, next) => {
 		if (!user) {
 			return res.redirect('/logout');
 		}
-		res.render('profile', { user: user });
+		req.user = user;
+		res.render('profile');
 	} catch (error) {
 		return next(error);
 	}
@@ -89,10 +90,8 @@ export const validateProfileUpdate = [
 export const updateProfile = async (req, res, next) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
-		return res.render('profile', {
-			user: req.user,
-			messages: { success: [], error: errors.array() },
-		});
+		req.flash('error', errors.array().map(err => err.msg));
+		return res.render('profile');
 	}
 
 	try {
@@ -102,26 +101,16 @@ export const updateProfile = async (req, res, next) => {
 		if (username && username !== req.user.username) {
 			const existingUsername = await findUserByUsername(username);
 			if (existingUsername) {
-				return res.render('profile', {
-					user: req.user,
-					messages: {
-						success: [],
-						error: [{ msg: 'Username already taken.' }],
-					},
-				});
+				req.flash('error', 'Username already taken.');
+				return res.render('profile');
 			}
 		}
 
 		if (email && email !== req.user.email) {
 			const existingEmail = await findUserByEmail(email);
 			if (existingEmail) {
-				return res.render('profile', {
-					user: req.user,
-					messages: {
-						success: [],
-						error: [{ msg: 'Email already in use.' }],
-					},
-				});
+				req.flash('error', 'Email already in use.');
+				return res.render('profile');
 			}
 		}
 

@@ -51,6 +51,11 @@ app.use((req, res, next) => {
 app.use(passport.initialize());
 app.use(passport.session());
 
+app.use((req, res, next) => {
+	res.locals.user = req.user || null;
+	next();
+});
+
 //Routes
 app.use('/', routes.indexRouter);
 app.use('/profile', routes.userRouter);

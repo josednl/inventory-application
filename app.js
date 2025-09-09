@@ -6,6 +6,7 @@ import session from 'express-session';
 import passport from 'passport';
 import connectPgSimple from 'connect-pg-simple';
 import './config/passport.js';
+import { injectUserLists } from './middleware/listMiddleware.js';
 import routes from './routes/index.js';
 import pool from './db/pool.js';
 import flash from 'connect-flash';
@@ -26,6 +27,7 @@ app.set('view engine', 'ejs');
 
 //Middleware
 app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(session({
@@ -55,10 +57,12 @@ app.use((req, res, next) => {
 	res.locals.user = req.user || null;
 	next();
 });
+app.use(injectUserLists);
 
 //Routes
 app.use('/', routes.indexRouter);
 app.use('/profile', routes.userRouter);
+app.use('/lists', routes.listRouter);
 app.use((req, res) => {
     res.status(404).render('404');
 });

@@ -1,0 +1,43 @@
+<aside
+	id="sidebar"
+	class="fixed top-0 left-0 h-full w-64 bg-white shadow-md transform -translate-x-full transition-transform duration-300 z-40"
+>
+	<div class="p-6 border-b border-gray-200 flex justify-between items-center">
+		<h2 class="text-xl font-semibold text-gunmetal">My Lists</h2>
+		<button
+			id="closeSidebarBtn"
+			class="text-gray-500 hover:text-gunmetal text-2xl"
+		>
+			&times;
+		</button>
+	</div>
+	<nav class="p-6 space-y-4">
+		<% if (user.lists && user.lists.length) { %> 
+            <% user.lists.forEach(list => { %>
+		        <a href="/lists/<%= list.id %>" class="block"><%= list.name %></a>
+	        <% }) %> 
+        <% } else { %>
+		    <p class="text-slate-gray">No lists yet.</p>
+		<% } %>
+	</nav>
+</aside>
+
+<script>
+	document.addEventListener('DOMContentLoaded', () => {
+		const toggleBtn = document.getElementById('toggleSidebarBtn');
+		const closeBtn = document.getElementById('closeSidebarBtn');
+		const sidebar = document.getElementById('sidebar');
+
+		if (toggleBtn && sidebar) {
+			toggleBtn.addEventListener('click', () => {
+				sidebar.classList.toggle('-translate-x-full');
+			});
+		}
+
+		if (closeBtn && sidebar) {
+			closeBtn.addEventListener('click', () => {
+				sidebar.classList.add('-translate-x-full');
+			});
+		}
+	});
+</script>

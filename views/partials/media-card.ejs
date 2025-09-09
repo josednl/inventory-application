@@ -1,5 +1,5 @@
-<div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300">
-	<a href="/media/<%= item.imdbID %>" class="flex flex-col h-full">
+<div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300  cursor-pointer media-card" data-imdb-id="<%= item.imdbID %>">
+	<a class="flex flex-col h-full">
 		<div class="relative w-full overflow-hidden" style="padding-bottom: 150%;">
 			<% if (item.Poster && item.Poster !== 'N/A') { %>
 				<img

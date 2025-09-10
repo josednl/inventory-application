@@ -78,7 +78,7 @@
 			<input type="hidden" id="mediaTitle" name="title" />
 			<input type="hidden" id="mediaPoster" name="poster" />
 			<input type="hidden" id="mediaYear" name="year" />
-			<input type="hidden" id="mediaPlot" name="plot"/>
+			<input type="hidden" id="mediaPlot" name="plot" />
 			<label
 				for="listSelect"
 				class="block text-sm font-medium text-slate-gray mb-1"
@@ -120,92 +120,3 @@
 >
 	<p class="font-semibold" id="alertMessage">Action complete.</p>
 </div>
-
-<script>
-	document.addEventListener('DOMContentLoaded', () => {
-		const addToListModal = document.getElementById('addToListModal');
-		const addToListForm = document.getElementById('addToListForm');
-		const cancelAddToList = document.getElementById('cancelAddToList');
-		const alertBox = document.getElementById('alert');
-		const alertMessage = document.getElementById('alertMessage');
-
-		function showAlert(message, duration = 3000) {
-			alertMessage.textContent = message;
-			alertBox.classList.remove('hidden');
-
-			setTimeout(() => {
-				alertBox.classList.add('hidden');
-			}, duration);
-		}
-
-		if (!addToListForm.dataset.listenerAdded) {
-			addToListForm.addEventListener('submit', async (e) => {
-				e.preventDefault();
-
-				const formData = new FormData(addToListForm);
-				const data = {
-					imdbID: formData.get('imdbID'),
-					title: formData.get('title'),
-					poster: formData.get('poster'),
-					year: formData.get('year'),
-					plot: formData.get('plot'),
-				};
-				const listId = formData.get('listId');
-
-				try {
-					const response = await fetch(`/lists/${listId}/add`, {
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json',
-						},
-						body: JSON.stringify(data),
-					});
-
-					const result = await response.json();
-
-					if (!response.ok) {
-						showAlert(
-							'Error: ' + (result.error || 'Unknown error')
-						);
-						return;
-					}
-
-					if (result.success) {
-						showAlert('Item added successfully!');
-						addToListModal.classList.add('hidden');
-						addToListModal.classList.remove('flex');
-					} else if (result.message) {
-						showAlert(result.message);
-					} else {
-						showAlert('Action completed.');
-					}
-				} catch (error) {
-					console.error('Error sending request:', error);
-					showAlert('Something went wrong.');
-				}
-			});
-
-			addToListForm.dataset.listenerAdded = 'true';
-		}
-
-		document.querySelectorAll('.add-to-list-btn').forEach((btn) => {
-			btn.addEventListener('click', () => {
-				document.getElementById('mediaImdbID').value =
-					btn.dataset.imdbId;
-				document.getElementById('mediaTitle').value = btn.dataset.title;
-				document.getElementById('mediaPoster').value =
-					btn.dataset.poster;
-				document.getElementById('mediaYear').value = btn.dataset.year;
-				document.getElementById('mediaPlot').value = btn.dataset.plot;
-
-				addToListModal.classList.remove('hidden');
-				addToListModal.classList.add('flex');
-			});
-		});
-
-		cancelAddToList.addEventListener('click', () => {
-			addToListModal.classList.add('hidden');
-			addToListModal.classList.remove('flex');
-		});
-	});
-</script>

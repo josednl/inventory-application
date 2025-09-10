@@ -19,9 +19,7 @@ const storage = multer.diskStorage({
 			'uploads',
 			'avatars'
 		);
-		if (!fs.existsSync(uploadPath)) {
-			fs.mkdirSync(uploadPath, { recursive: true });
-		}
+		fs.mkdirSync(uploadPath, { recursive: true });
 		cb(null, uploadPath);
 	},
 	filename: (req, file, cb) => {
@@ -33,7 +31,7 @@ const storage = multer.diskStorage({
 });
 
 export const upload = multer({
-	storage: multer.memoryStorage(),
+	storage: storage,
 	fileFilter: (req, file, cb) => {
 		const filetypes = /jpeg|jpg|png|gif/;
 		const mimetype = filetypes.test(file.mimetype);
@@ -90,7 +88,10 @@ export const validateProfileUpdate = [
 export const updateProfile = async (req, res, next) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
-		req.flash('error', errors.array().map(err => err.msg));
+		req.flash(
+			'error',
+			errors.array().map((err) => err.msg)
+		);
 		return res.render('profile');
 	}
 
@@ -164,7 +165,7 @@ export const updateProfile = async (req, res, next) => {
 			const filePath = path.join(uploadPath, filename);
 			fs.writeFileSync(filePath, req.file.buffer);
 
-			avatar_url = `/uploads/avatars/${filename}`;
+			avatar_url = `/uploads/avatars/${req.file.filename}`;
 		}
 
 		const updatedData = {};

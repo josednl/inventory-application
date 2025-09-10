@@ -61,8 +61,12 @@ app.use(injectUserLists);
 
 //Routes
 app.use('/', routes.indexRouter);
+app.use('/', routes.authRouter);
+app.use('/dashboard', routes.dashboardRouter);
 app.use('/profile', routes.userRouter);
 app.use('/lists', routes.listRouter);
+app.use('/api', routes.apiRouter);
+
 app.use((req, res) => {
     res.status(404).render('404');
 });

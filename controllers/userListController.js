@@ -4,7 +4,7 @@ import {
 	updateUserList,
 	deleteUserList,
 	getUserListById,
-	addMediaItemToUserList
+	addMediaItemToUserList,
 } from '../db/models/userListModel.js';
 
 export async function getUserListHandler(req, res, next) {
@@ -24,14 +24,11 @@ export async function createUserListHandler(req, res, next) {
 	try {
 		const { name, description } = req.body;
 		const newList = await createUserList(req.user.id, name, description);
-        if (req.headers['content-type'] === 'application/json') {
-			return res.status(201).json(newList);
-		}
 
-		req.flash('success', 'List created successfully.');
-		res.redirect('/dashboard');
+		res.status(201).json(newList);
 	} catch (err) {
-		next(err);
+		console.error(err);
+		res.status(500).json({ error: 'Error creating list' });
 	}
 }
 
@@ -51,12 +48,14 @@ export async function editUserListForm(req, res, next) {
 export async function updateUserListHandler(req, res, next) {
 	try {
 		const { name, description } = req.body;
-		const newList = await updateUserList(req.params.id, req.user.id, name, description);
-        if (req.headers['content-type'] === 'application/json') {
-			return res.status(201).json(newList);
-		}
+		const updatedList = await updateUserList(
+			req.params.id,
+			req.user.id,
+			name,
+			description
+		);
 
-		res.status(200).json({ success: true });
+		res.status(200).json(updatedList);
 	} catch (err) {
 		console.error(err);
 		res.status(500).json({ error: 'Error updating list' });
@@ -65,12 +64,12 @@ export async function updateUserListHandler(req, res, next) {
 
 export async function deleteUserListHandler(req, res, next) {
 	try {
-		const newList = await deleteUserList(req.params.id, req.user.id);
-        if (req.headers['content-type'] === 'application/json') {
-			return res.status(201).json(newList);
-		}
+		await deleteUserList(req.params.id, req.user.id);
 
-		res.status(204).end();
+		res.status(200).json({
+			success: true,
+			message: 'List deleted successfully.',
+		});
 	} catch (err) {
 		console.error(err);
 		res.status(500).json({ error: 'Error deleting list' });
@@ -83,13 +82,25 @@ export const addMediaItemToList = async (req, res) => {
 		const listId = req.params.id;
 		const userId = req.user.id;
 
-		const result = await addMediaItemToUserList({ userId, listId, imdbID, title, poster, year, plot });
+		const result = await addMediaItemToUserList({
+			userId,
+			listId,
+			imdbID,
+			title,
+			poster,
+			year,
+			plot,
+		});
 
 		if (!result.success) {
-			return res.status(200).json({ success: false, message: result.message });
+			return res
+				.status(200)
+				.json({ success: false, message: result.message });
 		}
 
-		return res.status(200).json({ success: true, message: 'Item added successfully!' });
+		return res
+			.status(200)
+			.json({ success: true, message: 'Item added successfully!' });
 	} catch (err) {
 		console.error('Error adding item:', err);
 		if (err.message === 'List does not belong to user') {

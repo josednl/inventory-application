@@ -59,6 +59,7 @@
 				data-title="<%= item.Title %>"
 				data-poster="<%= item.Poster %>"
 				data-year="<%= item.Year %>"
+				data-plot="<%= item.Plot %>"
 			>
 				+ Add to List
 			</button>
@@ -77,7 +78,7 @@
 			<input type="hidden" id="mediaTitle" name="title" />
 			<input type="hidden" id="mediaPoster" name="poster" />
 			<input type="hidden" id="mediaYear" name="year" />
-
+			<input type="hidden" id="mediaPlot" name="plot"/>
 			<label
 				for="listSelect"
 				class="block text-sm font-medium text-slate-gray mb-1"
@@ -147,6 +148,7 @@
 					title: formData.get('title'),
 					poster: formData.get('poster'),
 					year: formData.get('year'),
+					plot: formData.get('plot'),
 				};
 				const listId = formData.get('listId');
 
@@ -194,6 +196,7 @@
 				document.getElementById('mediaPoster').value =
 					btn.dataset.poster;
 				document.getElementById('mediaYear').value = btn.dataset.year;
+				document.getElementById('mediaPlot').value = btn.dataset.plot;
 
 				addToListModal.classList.remove('hidden');
 				addToListModal.classList.add('flex');

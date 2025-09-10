@@ -51,7 +51,11 @@ export async function getRandomMedia(count = 3) {
 		selected.map(async (title) => {
 			try {
 				const search = await searchOMDb(title);
-				return search?.[0] || null;
+				const firstResult = search?.[0];
+				if (!firstResult) return null;
+
+				const details = await getDetailsById(firstResult.imdbID);
+				return details;
 			} catch (err) {
 				console.warn(`Error searching ${title}:`, err.message);
 				return null;

@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS media_item (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     external_id VARCHAR(20) UNIQUE,
     title VARCHAR(255) NOT NULL,
-    synopsis TEXT,
+    plot TEXT,
     date VARCHAR(50),
     cover_image_url TEXT,
     media_type VARCHAR(50),

@@ -79,11 +79,11 @@ export async function deleteUserListHandler(req, res, next) {
 
 export const addMediaItemToList = async (req, res) => {
 	try {
-		const { imdbID, title, poster, year, synopsis } = req.body;
+		const { imdbID, title, poster, year, plot } = req.body;
 		const listId = req.params.id;
 		const userId = req.user.id;
 
-		const result = await addMediaItemToUserList({ userId, listId, imdbID, title, poster, year, synopsis });
+		const result = await addMediaItemToUserList({ userId, listId, imdbID, title, poster, year, plot });
 
 		if (!result.success) {
 			return res.status(200).json({ success: false, message: result.message });

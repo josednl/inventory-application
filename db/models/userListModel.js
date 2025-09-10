@@ -41,7 +41,7 @@ export async function deleteUserList(listId, userId) {
 	]);
 }
 
-export async function addMediaItemToUserList({ userId, listId, imdbID, title, poster, year, synopsis }) {
+export async function addMediaItemToUserList({ userId, listId, imdbID, title, poster, year, plot }) {
 	const listRes = await pool.query(
 		'SELECT * FROM user_list WHERE id = $1 AND user_id = $2',
 		[listId, userId]
@@ -58,10 +58,10 @@ export async function addMediaItemToUserList({ userId, listId, imdbID, title, po
 
 	} else {
 		const insert = await pool.query(
-			`INSERT INTO media_item (external_id, title, cover_image_url, date, synopsis)
+			`INSERT INTO media_item (external_id, title, plot, date, cover_image_url)
 			 VALUES ($1, $2, $3, $4, $5)
 			 RETURNING id`,
-			[imdbID, title, poster, year, synopsis]
+			[imdbID, title, plot, year, poster]
 		);
 		mediaItemId = insert.rows[0].id;
 	}

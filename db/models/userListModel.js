@@ -40,3 +40,46 @@ export async function deleteUserList(listId, userId) {
 		userId,
 	]);
 }
+
+export async function addMediaItemToUserList({ userId, listId, imdbID, title, poster, year, synopsis }) {
+	const listRes = await pool.query(
+		'SELECT * FROM user_list WHERE id = $1 AND user_id = $2',
+		[listId, userId]
+	);
+	if (listRes.rowCount === 0) {
+		throw new Error('List does not belong to user');
+	}
+
+	let mediaItemId;
+
+	const existing = await pool.query('SELECT id FROM media_item WHERE external_id = $1', [imdbID]);
+	if (existing.rowCount > 0) {
+		mediaItemId = existing.rows[0].id;
+
+	} else {
+		const insert = await pool.query(
+			`INSERT INTO media_item (external_id, title, cover_image_url, date, synopsis)
+			 VALUES ($1, $2, $3, $4, $5)
+			 RETURNING id`,
+			[imdbID, title, poster, year, synopsis]
+		);
+		mediaItemId = insert.rows[0].id;
+	}
+
+	const existingEntry = await pool.query(
+		'SELECT id FROM user_list_entry WHERE user_list_id = $1 AND media_item_id = $2',
+		[listId, mediaItemId]
+	);
+
+	if (existingEntry.rowCount > 0) {
+		return { success: false, message: 'Item is already in the list' };
+	}
+
+	await pool.query(
+		`INSERT INTO user_list_entry (user_list_id, media_item_id)
+		 VALUES ($1, $2)`,
+		[listId, mediaItemId]
+	);
+
+	return { success: true };
+}

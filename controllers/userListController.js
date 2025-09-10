@@ -3,7 +3,8 @@ import {
 	createUserList,
 	updateUserList,
 	deleteUserList,
-	getUserListById
+	getUserListById,
+	addMediaItemToUserList
 } from '../db/models/userListModel.js';
 
 export async function getUserListHandler(req, res, next) {
@@ -76,3 +77,24 @@ export async function deleteUserListHandler(req, res, next) {
 	}
 }
 
+export const addMediaItemToList = async (req, res) => {
+	try {
+		const { imdbID, title, poster, year, synopsis } = req.body;
+		const listId = req.params.id;
+		const userId = req.user.id;
+
+		const result = await addMediaItemToUserList({ userId, listId, imdbID, title, poster, year, synopsis });
+
+		if (!result.success) {
+			return res.status(200).json({ success: false, message: result.message });
+		}
+
+		return res.status(200).json({ success: true, message: 'Item added successfully!' });
+	} catch (err) {
+		console.error('Error adding item:', err);
+		if (err.message === 'List does not belong to user') {
+			return res.status(403).json({ error: 'Not your list' });
+		}
+		res.status(500).json({ error: 'Server error' });
+	}
+};

@@ -1,30 +1,208 @@
-<div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300  cursor-pointer media-card" data-imdb-id="<%= item.imdbID %>">
+<div
+	class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300 cursor-pointer media-card"
+	data-imdb-id="<%= item.imdbID %>"
+>
 	<a class="flex flex-col h-full">
-		<div class="relative w-full overflow-hidden" style="padding-bottom: 150%;">
+		<div
+			class="relative w-full overflow-hidden"
+			style="padding-bottom: 150%"
+		>
 			<% if (item.Poster && item.Poster !== 'N/A') { %>
-				<img
-					src="<%= item.Poster %>"
-					alt="<%= item.Title %> poster"
-					class="absolute inset-0 w-full h-full object-cover"
-				/>
+			<img
+				src="<%= item.Poster %>"
+				alt="<%= item.Title %> poster"
+				class="absolute inset-0 w-full h-full object-cover"
+			/>
 			<% } else { %>
-				<div class="absolute inset-0 w-full h-full bg-gray-100 flex items-center justify-center">
-					<svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" d="M3 5.25A2.25 2.25 0 015.25 3h13.5A2.25 2.25 0 0121 5.25v13.5A2.25 2.25 0 0118.75 21H5.25A2.25 2.25 0 013 18.75V5.25z" />
-						<path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5l5.25-5.25a1.5 1.5 0 012.12 0L17.25 18" />
-						<path stroke-linecap="round" stroke-linejoin="round" d="M14.25 14.25l3.75-3.75" />
-					</svg>
-				</div>
+			<div
+				class="absolute inset-0 w-full h-full bg-gray-100 flex items-center justify-center"
+			>
+				<svg
+					class="w-12 h-12 text-slate-400"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.5"
+					viewBox="0 0 24 24"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M3 5.25A2.25 2.25 0 015.25 3h13.5A2.25 2.25 0 0121 5.25v13.5A2.25 2.25 0 0118.75 21H5.25A2.25 2.25 0 013 18.75V5.25z"
+					/>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M3 16.5l5.25-5.25a1.5 1.5 0 012.12 0L17.25 18"
+					/>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M14.25 14.25l3.75-3.75"
+					/>
+				</svg>
+			</div>
 			<% } %>
 		</div>
 
 		<div class="p-4 mt-auto">
-			<h3 class="text-lg font-semibold text-gunmetal overflow-hidden whitespace-nowrap overflow-ellipsis">
+			<h3
+				class="text-lg font-semibold text-gunmetal overflow-hidden whitespace-nowrap overflow-ellipsis"
+			>
 				<%= item.Title %>
 			</h3>
-			<p class="text-sm text-slate-gray mt-1">
-				<%= item.Year %>
-			</p>
+			<p class="text-sm text-slate-gray mt-1"><%= item.Year %></p>
+
+			<button
+				type="button"
+				class="mt-3 text-sm text-blue-600 hover:underline add-to-list-btn"
+				data-imdb-id="<%= item.imdbID %>"
+				data-title="<%= item.Title %>"
+				data-poster="<%= item.Poster %>"
+				data-year="<%= item.Year %>"
+			>
+				+ Add to List
+			</button>
 		</div>
 	</a>
 </div>
+
+<div
+	id="addToListModal"
+	class="fixed inset-0 z-50 hidden bg-black bg-opacity-50 justify-center items-center"
+>
+	<div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-sm relative">
+		<h2 class="text-lg font-semibold text-gunmetal mb-4">Add to List</h2>
+		<form id="addToListForm">
+			<input type="hidden" id="mediaImdbID" name="imdbID" />
+			<input type="hidden" id="mediaTitle" name="title" />
+			<input type="hidden" id="mediaPoster" name="poster" />
+			<input type="hidden" id="mediaYear" name="year" />
+
+			<label
+				for="listSelect"
+				class="block text-sm font-medium text-slate-gray mb-1"
+				>Select a list:</label
+			>
+			<select
+				id="userListsSelect"
+				name="listId"
+				class="w-full border px-3 py-2 rounded focus:ring-2 focus:ring-teak mb-4"
+				required
+			>
+				<% userLists.forEach(list => { %>
+				<option value="<%= list.id %>"><%= list.name %></option>
+				<% }) %>
+			</select>
+
+			<div class="flex justify-end gap-2">
+				<button
+					type="button"
+					id="cancelAddToList"
+					class="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
+				>
+					Cancel
+				</button>
+				<button
+					type="submit"
+					class="px-4 py-2 rounded bg-teak text-white hover:bg-gunmetal"
+				>
+					Add
+				</button>
+			</div>
+		</form>
+	</div>
+</div>
+<div
+	id="alert"
+	class="fixed top-6 right-6 bg-white border-l-4 border-teak text-gunmetal px-4 py-3 shadow-md hidden z-50"
+	role="alert"
+>
+	<p class="font-semibold" id="alertMessage">Action complete.</p>
+</div>
+
+<script>
+	document.addEventListener('DOMContentLoaded', () => {
+		const addToListModal = document.getElementById('addToListModal');
+		const addToListForm = document.getElementById('addToListForm');
+		const cancelAddToList = document.getElementById('cancelAddToList');
+		const alertBox = document.getElementById('alert');
+		const alertMessage = document.getElementById('alertMessage');
+
+		function showAlert(message, duration = 3000) {
+			alertMessage.textContent = message;
+			alertBox.classList.remove('hidden');
+
+			setTimeout(() => {
+				alertBox.classList.add('hidden');
+			}, duration);
+		}
+
+		if (!addToListForm.dataset.listenerAdded) {
+			addToListForm.addEventListener('submit', async (e) => {
+				e.preventDefault();
+
+				const formData = new FormData(addToListForm);
+				const data = {
+					imdbID: formData.get('imdbID'),
+					title: formData.get('title'),
+					poster: formData.get('poster'),
+					year: formData.get('year'),
+				};
+				const listId = formData.get('listId');
+
+				try {
+					const response = await fetch(`/lists/${listId}/add`, {
+						method: 'POST',
+						headers: {
+							'Content-Type': 'application/json',
+						},
+						body: JSON.stringify(data),
+					});
+
+					const result = await response.json();
+
+					if (!response.ok) {
+						showAlert(
+							'Error: ' + (result.error || 'Unknown error')
+						);
+						return;
+					}
+
+					if (result.success) {
+						showAlert('Item added successfully!');
+						addToListModal.classList.add('hidden');
+						addToListModal.classList.remove('flex');
+					} else if (result.message) {
+						showAlert(result.message);
+					} else {
+						showAlert('Action completed.');
+					}
+				} catch (error) {
+					console.error('Error sending request:', error);
+					showAlert('Something went wrong.');
+				}
+			});
+
+			addToListForm.dataset.listenerAdded = 'true';
+		}
+
+		document.querySelectorAll('.add-to-list-btn').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				document.getElementById('mediaImdbID').value =
+					btn.dataset.imdbId;
+				document.getElementById('mediaTitle').value = btn.dataset.title;
+				document.getElementById('mediaPoster').value =
+					btn.dataset.poster;
+				document.getElementById('mediaYear').value = btn.dataset.year;
+
+				addToListModal.classList.remove('hidden');
+				addToListModal.classList.add('flex');
+			});
+		});
+
+		cancelAddToList.addEventListener('click', () => {
+			addToListModal.classList.add('hidden');
+			addToListModal.classList.remove('flex');
+		});
+	});
+</script>

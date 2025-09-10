@@ -251,6 +251,21 @@
 			}
 		}
 
+		function refreshUserListsSelect(list) {
+			const select = document.getElementById('userListsSelect');
+			if (!select) return;
+
+			let option = select.querySelector(`option[value="${list.id}"]`);
+			if (option) {
+				option.textContent = list.name;
+			} else {
+				option = document.createElement('option');
+				option.value = list.id;
+				option.textContent = list.name;
+				select.appendChild(option);
+			}
+		}
+
 		function assignEditListeners() {
 			document.querySelectorAll('.edit-list-btn').forEach((btn) => {
 				btn.onclick = () => {
@@ -280,6 +295,14 @@
 						if (!res.ok) throw new Error('Failed to delete list');
 
 						btn.closest('.list-item')?.remove();
+						const select =
+							document.getElementById('userListsSelect');
+						if (select) {
+							const optionToRemove = select.querySelector(
+								`option[value="${listId}"]`
+							);
+							if (optionToRemove) optionToRemove.remove();
+						}
 						showAlert('List deleted.');
 					} catch (err) {
 						console.error(err);
@@ -317,6 +340,7 @@
 				closeModal();
 
 				id ? updateListInSidebar(data) : addListToSidebar(data);
+				refreshUserListsSelect(data);
 			} else {
 				showAlert('Error saving list');
 			}

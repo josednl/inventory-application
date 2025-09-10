@@ -71,19 +71,68 @@ function getTestSearchResults() {
       imdbID: "tt0068646",
       Poster: "https://upload.wikimedia.org/wikipedia/en/1/1c/Godfather_ver1.jpg",
       Plot: "The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant son."
+    },
+    {
+      Title: "Toy Story",
+      Year: "1995",
+      imdbID: "tt0114709",
+      Poster: "https://upload.wikimedia.org/wikipedia/en/1/13/Toy_Story.jpg",
+      Plot: "A cowboy doll feels threatened when a new space ranger toy joins the group."
+    },
+    {
+      Title: "Finding Nemo",
+      Year: "2003",
+      imdbID: "tt0266543",
+      Poster: "https://upload.wikimedia.org/wikipedia/en/2/29/Finding_Nemo.jpg",
+      Plot: "After his son is captured, a timid clownfish sets out on a journey across the ocean to find him."
+    },
+    {
+      Title: "Up",
+      Year: "2009",
+      imdbID: "tt1049413",
+      Poster: "https://upload.wikimedia.org/wikipedia/en/0/05/Up_%282009_film%29.jpg",
+      Plot: "An old man ties thousands of balloons to his house and flies to South America, accidentally bringing a young boy along."
+    },
+    {
+      Title: "Frozen",
+      Year: "2013",
+      imdbID: "tt2294629",
+      Poster: "https://upload.wikimedia.org/wikipedia/en/0/05/Frozen_%282013_film%29_poster.jpg",
+      Plot: "A princess sets out to find her sister, whose icy powers have trapped their kingdom in eternal winter."
+    },
+    {
+      Title: "Moana",
+      Year: "2016",
+      imdbID: "tt3521164",
+      Poster: "https://upload.wikimedia.org/wikipedia/en/2/2c/Moana2016.jpg",
+      Plot: "A spirited Polynesian girl sails across the ocean to save her people, guided by a demigod."
+    },
+    {
+      Title: "Coco",
+      Year: "2017",
+      imdbID: "tt2380307",
+      Poster: "https://upload.wikimedia.org/wikipedia/en/9/98/Coco_%282017_film%29.png",
+      Plot: "A young boy journeys to the Land of the Dead to uncover his family's musical legacy."
+    },
+    {
+      Title: "Encanto",
+      Year: "2021",
+      imdbID: "tt2953050",
+      Poster: "https://upload.wikimedia.org/wikipedia/en/5/5f/Encanto_%282021_film%29.png",
+      Plot: "In a magical Colombian family, one girl must save their miracle despite not having powers herself."
     }
   ];
 }
 
 export const getDashboard = async (req, res, next) => {
 	try {
-		const randomPopular = await getRandomMedia(10);
+		// const randomPopular = await getRandomMedia(10);
 
-		const shuffle = (arr) => arr.sort(() => 0.5 - Math.random());
+		// const shuffle = (arr) => arr.sort(() => 0.5 - Math.random());
 
 		res.render('dashboard', {
-			random: shuffle(randomPopular),
-            // random: getTestSearchResults(),
+			// random: shuffle(randomPopular),
+            random: getTestSearchResults(),
 		});
 	} catch (error) {
 		console.error('Error rendering dashboard:', error.message);

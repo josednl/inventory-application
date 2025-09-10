@@ -5,16 +5,21 @@ import {
 	deleteUserList,
 	getUserListById,
 	addMediaItemToUserList,
+	getMediaItemsByListId
 } from '../db/models/userListModel.js';
 
 export async function getUserListHandler(req, res, next) {
 	try {
-		const list = await getUserListById(req.params.id, req.user.id);
+		const listId = req.params.id;
+		const userId = req.user.id;
+
+		const list = await getUserListById(listId, userId);
 		if (!list) {
 			req.flash('error', 'List not found.');
 			return res.redirect('/dashboard');
 		}
-		res.render('lists/show', { list });
+		const mediaItems = await getMediaItemsByListId(listId);
+		res.render('lists/show', { list, mediaItems });
 	} catch (err) {
 		next(err);
 	}

@@ -41,7 +41,15 @@ export async function deleteUserList(listId, userId) {
 	]);
 }
 
-export async function addMediaItemToUserList({ userId, listId, imdbID, title, poster, year, plot }) {
+export async function addMediaItemToUserList({
+	userId,
+	listId,
+	imdbID,
+	title,
+	poster,
+	year,
+	plot,
+}) {
 	const listRes = await pool.query(
 		'SELECT * FROM user_list WHERE id = $1 AND user_id = $2',
 		[listId, userId]
@@ -52,10 +60,12 @@ export async function addMediaItemToUserList({ userId, listId, imdbID, title, po
 
 	let mediaItemId;
 
-	const existing = await pool.query('SELECT id FROM media_item WHERE external_id = $1', [imdbID]);
+	const existing = await pool.query(
+		'SELECT id FROM media_item WHERE external_id = $1',
+		[imdbID]
+	);
 	if (existing.rowCount > 0) {
 		mediaItemId = existing.rows[0].id;
-
 	} else {
 		const insert = await pool.query(
 			`INSERT INTO media_item (external_id, title, plot, date, cover_image_url)
@@ -82,4 +92,26 @@ export async function addMediaItemToUserList({ userId, listId, imdbID, title, po
 	);
 
 	return { success: true };
+}
+
+export async function getMediaItemsByListId(listId) {
+	const client = await pool.connect();
+	try {
+		const query = `
+            SELECT
+                t2.external_id AS imdbID,
+                t2.title,
+                t2.plot,
+                t2.date AS year,
+                t2.cover_image_url AS poster
+            FROM user_list_entry AS t1
+            JOIN media_item AS t2 ON t1.media_item_id = t2.id
+            WHERE t1.user_list_id = $1
+            ORDER BY t1.id DESC;
+        `;
+		const result = await client.query(query, [listId]);
+		return result.rows;
+	} finally {
+		client.release();
+	}
 }

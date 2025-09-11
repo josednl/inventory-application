@@ -588,10 +588,6 @@ video {
   }
 }
 
-.visible {
-  visibility: visible;
-}
-
 .fixed {
   position: fixed;
 }
@@ -616,10 +612,6 @@ video {
   left: 1rem;
 }
 
-.left-8 {
-  left: 2rem;
-}
-
 .right-2 {
   right: 0.5rem;
 }
@@ -642,10 +634,6 @@ video {
 
 .top-6 {
   top: 1.5rem;
-}
-
-.top-8 {
-  top: 2rem;
 }
 
 .z-40 {
@@ -1665,14 +1653,6 @@ video {
 }
 
 @media (min-width: 640px) {
-  .sm\:left-5 {
-    left: 1.25rem;
-  }
-
-  .sm\:top-5 {
-    top: 1.25rem;
-  }
-
   .sm\:h-64 {
     height: 16rem;
   }

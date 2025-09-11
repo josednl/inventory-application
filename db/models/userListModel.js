@@ -115,3 +115,85 @@ export async function getMediaItemsByListId(listId) {
 		client.release();
 	}
 }
+
+export async function getUserMediaDataAndLists(userId, imdbID) {
+	const client = await pool.connect();
+	try {
+		const mediaItemQuery =
+			'SELECT id FROM media_item WHERE external_id = $1';
+		const mediaItemResult = await client.query(mediaItemQuery, [imdbID]);
+		const mediaItemId = mediaItemResult.rows[0]?.id;
+
+		if (!mediaItemId) {
+			return { userData: null, userLists: [] };
+		}
+
+		const userDataQuery =
+			'SELECT * FROM user_media_data WHERE user_id = $1 AND media_item_id = $2';
+		const userDataResult = await client.query(userDataQuery, [
+			userId,
+			mediaItemId,
+		]);
+		const userData = userDataResult.rows[0] || null;
+		const userListsQuery = `
+            SELECT ul.name
+            FROM user_list_entry AS ule
+            JOIN user_list AS ul ON ule.user_list_id = ul.id
+            WHERE ule.media_item_id = $1 AND ul.user_id = $2;
+        `;
+		const userListsResult = await client.query(userListsQuery, [
+			mediaItemId,
+			userId,
+		]);
+		const userLists = userListsResult.rows.map((row) => row.name);
+
+		return { userData, userLists };
+	} finally {
+		client.release();
+	}
+}
+
+export async function getOrCreateMediaItem(mediaData) {
+    const client = await pool.connect();
+    try {
+        const query = `
+            INSERT INTO media_item (external_id, title, plot, date, cover_image_url)
+            VALUES ($1, $2, $3, $4, $5)
+            ON CONFLICT (external_id) DO UPDATE SET
+                title = EXCLUDED.title,
+                plot = EXCLUDED.plot,
+                date = EXCLUDED.date,
+                cover_image_url = EXCLUDED.cover_image_url
+            RETURNING id;
+        `;
+        const values = [
+            mediaData.imdbID,
+            mediaData.title,
+            mediaData.plot,
+            mediaData.year,
+            mediaData.poster
+        ];
+        const result = await client.query(query, values);
+        return result.rows[0].id;
+    } finally {
+        client.release();
+    }
+}
+
+export async function upsertUserMediaData(userId, imdbID, data) {
+    const client = await pool.connect();
+    try {
+        const query = `
+            INSERT INTO user_media_data (user_id, media_item_id, score, status, notes)
+            VALUES ($1, $2, $3, $4, $5)
+            ON CONFLICT (user_id, media_item_id) DO UPDATE
+            SET score = $3, status = $4, notes = $5
+            RETURNING *;
+        `;
+        const values = [userId, imdbID, data.score, data.status, data.notes];
+        const result = await client.query(query, values);
+        return result.rows[0];
+    } finally {
+        client.release();
+    }
+}

@@ -5,6 +5,6 @@ import { getDashboard, getSearchResults } from '../controllers/dashboardControll
 const dashboardRouter = Router();
 
 dashboardRouter.get('/', requireAuth, getDashboard);
-dashboardRouter.get('/search', getSearchResults);
+dashboardRouter.get('/search', requireAuth, getSearchResults);
 
 export default dashboardRouter;

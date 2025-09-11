@@ -5,12 +5,15 @@ import fs from 'fs';
 
 async function createDefaultLists(userId) {
 	const defaultLists = [
-		{ name: 'To Watch', description: 'Media I plan to watch' },
+		{ name: 'Favorites', description: 'Media I love the most' },
 		{
-			name: 'Currently Watching',
-			description: 'Media I am currently watching',
+			name: 'Rewatching',
+			description: 'Media I enjoy enough to watch again',
 		},
-		{ name: 'Completed', description: 'Media I have finished' },
+		{
+			name: 'Recommendations',
+			description: 'Media recommended by others or saved for later',
+		},
 	];
 
 	const client = await pool.connect();

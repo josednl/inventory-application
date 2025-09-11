@@ -1,112 +1,39 @@
 <div
-	id="media-modal"
-	class="fixed inset-0 z-50 bg-black bg-opacity-70 hidden p-4 flex items-center justify-center"
+    id="media-modal"
+    class="fixed inset-0 z-50 bg-black bg-opacity-70 hidden p-4 flex items-center justify-center"
 >
-	<div
-		class="bg-white rounded-xl shadow-2xl overflow-hidden w-full max-w-3xl max-h-[90vh] flex flex-col"
-	>
-		<div class="flex justify-end p-3 border-b border-gray-200">
-			<button
-				id="close-modal-btn"
-				class="text-slate-500 hover:text-red-500 transition-colors"
-				aria-label="Cerrar"
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					class="h-6 w-6"
-					fill="none"
-					viewBox="0 0 24 24"
-					stroke="currentColor"
-				>
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-						d="M6 18L18 6M6 6l12 12"
-					/>
-				</svg>
-			</button>
-		</div>
+    <div
+        class="bg-white rounded-xl shadow-2xl overflow-hidden w-full max-w-3xl max-h-[90vh] flex flex-col"
+    >
+        <div class="flex justify-end p-3 border-b border-gray-200">
+            <button
+                id="close-modal-btn"
+                class="text-slate-500 hover:text-red-500 transition-colors"
+                aria-label="Cerrar"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M6 18L18 6M6 6l12 12"
+                    />
+                </svg>
+            </button>
+        </div>
 
-		<div id="modal-content" class="overflow-y-auto p-6 pt-0">
-			<div class="flex justify-center items-center h-48">
-				<p class="text-slate-500">Loading...</p>
-			</div>
-		</div>
-	</div>
+        <div id="modal-content" class="overflow-y-auto p-6 pt-0">
+            <div class="flex justify-center items-center h-48">
+                <p class="text-slate-500">Loading...</p>
+            </div>
+        </div>
+    </div>
 </div>
 
-<script>
-	const mediaCards = document.querySelectorAll('.media-card');
-	const modal = document.getElementById('media-modal');
-	const modalContent = document.getElementById('modal-content');
-	const closeModalBtn = document.getElementById('close-modal-btn');
-
-	mediaCards.forEach((card) => {
-		card.addEventListener('click', async (e) => {
-			const imdbID = card.dataset.imdbId;
-			if (!imdbID) return;
-			const target = e.target;
-			const clickedImage =
-				target.closest('img') || target.tagName === 'IMG';
-			const clickedTitle =
-				target.closest('h3') || target.tagName === 'H3';
-
-			if (!clickedImage && !clickedTitle) return;
-
-			modal.classList.remove('hidden');
-			modalContent.innerHTML = `
-			<div class="flex justify-center items-center h-48">
-				<p class="text-slate-500">Loading...</p>
-			</div>
-		`;
-
-			try {
-				const response = await fetch(`/api/media/${imdbID}`);
-				const data = await response.json();
-
-				if (response.ok) {
-					const modalHtml = `
-					<div class="flex flex-col md:flex-row gap-6">
-						<div class="md:w-1/3">
-							<img src="${data.Poster !== 'N/A' ? data.Poster : '/images/placeholder.png'}" 
-								alt="${data.Title} poster"
-								class="rounded-lg shadow-md w-full object-cover max-h-80">
-						</div>
-						<div class="md:w-2/3 space-y-3">
-							<h2 class="text-2xl font-bold text-gunmetal">
-								${data.Title} <span class="text-slate-500">(${data.Year})</span>
-							</h2>
-							<p class="text-sm text-slate-500">
-								<strong>Rated:</strong> ${data.Rated} &nbsp;•&nbsp;
-								<strong>Runtime:</strong> ${data.Runtime} &nbsp;•&nbsp;
-								<strong>Genre:</strong> ${data.Genre}
-							</p>
-							<p class="text-slate-700 text-sm">${data.Plot}</p>
-							<p class="text-sm"><strong>Director:</strong> ${data.Director}</p>
-							<p class="text-sm"><strong>Actors:</strong> ${data.Actors}</p>
-							<p class="text-sm"><strong>IMDb Rating:</strong> ⭐ ${data.imdbRating}</p>
-						</div>
-					</div>
-				`;
-					modalContent.innerHTML = modalHtml;
-				} else {
-					modalContent.innerHTML = `<p class="text-red-500">${data.error}</p>`;
-				}
-			} catch (err) {
-				console.error('Error fetching media details:', err);
-				modalContent.innerHTML = `<p class="text-red-500">Error loading information.</p>`;
-			}
-		});
-	});
-
-	closeModalBtn.addEventListener('click', () => {
-		modal.classList.add('hidden');
-	});
-
-	modal.addEventListener('click', (e) => {
-		if (e.target === modal) {
-			modal.classList.add('hidden');
-		}
-	});
-</script>
+<script defer src="/js/media-modal.js"></script>

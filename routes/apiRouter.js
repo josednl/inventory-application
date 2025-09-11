@@ -11,7 +11,7 @@ import {
 	upload,
 	validateProfileUpdate,
 } from '../controllers/userController.js';
-import { getMediaDetails } from '../controllers/mediaController.js';
+import { getMediaDetails, saveUserMediaData } from '../controllers/mediaController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import { handleMulterError } from '../middleware/uploadMiddleware.js';
 import { getUserLists } from '../db/models/userListModel.js';
@@ -45,5 +45,6 @@ apiRouter.post(
 apiRouter.post('/profile/delete-account', deleteAccount);
 
 apiRouter.get('/media/:imdbID', getMediaDetails);
+apiRouter.post('/media/user-data', saveUserMediaData); 
 
 export default apiRouter;

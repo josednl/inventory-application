@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-	<%- include('../partials/head') %> 
+	<%- include('../partials/head') %>
 	<body>
 		<%- include('../partials/header') %>
 		<main class="container mx-auto px-4 py-8">
@@ -38,7 +38,8 @@
 				>
 					<% mediaItems.forEach(item => { %>
 					<div
-						class="relative bg-white rounded-lg shadow-lg overflow-hidden transition-transform duration-300 transform hover:scale-105"
+						class="media-card relative bg-white rounded-lg shadow-lg overflow-hidden transition-transform duration-300 transform hover:scale-105 cursor-pointer"
+						data-imdb-id="<%= item.imdbid %>"
 					>
 						<% if (item.poster && item.poster !== 'N/A') { %>
 						<img
@@ -73,8 +74,7 @@
 				<% } %>
 			</div>
 		</main>
-
+		<%- include('../partials/media-modal') %> 
 		<%- include('../partials/footer') %>
 	</body>
 </html>
-l
